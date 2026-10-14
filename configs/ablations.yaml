@@ -1,0 +1,79 @@
+run_id: ablations_v1
+seed: 1234
+
+data:
+  synthetic_dir: data/synthetic
+  realistic_dir: data/realistic
+  split: test
+
+budget_tokens: [2000]
+default_budget: 2000
+
+models:
+  embedder:
+    id: BAAI/bge-small-en-v1.5
+    normalize: true
+  nli:
+    id: cross-encoder/nli-deberta-v3-small
+  llm:
+    agent:
+      model: "claude-3-haiku-20240307"
+      temperature: 0
+    extractor:
+      model: "claude-3-haiku-20240307"
+      temperature: 0
+    summarizer:
+      model: "claude-3-haiku-20240307"
+      temperature: 0
+    judge_l3:
+      model: "claude-3-haiku-20240307"
+      temperature: 0
+  cache_path: results/llm_cache.sqlite
+
+semstate:
+  k: 5
+  recent_window: 8
+  compact_trigger_frac: 0.60
+  cluster_cosine: 0.85
+  assembler_weights:
+    sim: 0.5
+    rec: 0.3
+    imp: 0.2
+  recency_tau_turns: 30
+  diff:
+    t_add: 0.35
+    t_dup: 0.95
+    t_con: 0.70
+    t_ent: 0.80
+    t_low: 0.60
+    t_rev: 0.60
+    tau_conflict: 0.75
+
+baselines:
+  b1:
+    every_k_user_turns: 10
+  b3:
+    top_k_turns: 8
+    always_recent: 3
+  b4:
+    split: [0.4, 0.2, 0.4]
+
+systems: [Ours]
+
+ablations:
+  - no_pin
+  - diff_cosine_only
+  - diff_no_llm
+  - diff_llm_only
+  - no_lineage_check
+  - no_compaction
+  - oracle_extraction
+
+ablation_descriptions:
+  no_pin: "Constraints treated like facts (not pinned)"
+  diff_cosine_only: "Only L0+L1 layers (no NLI or LLM)"
+  diff_no_llm: "L0+L1+L2 only (no L3 LLM judge)"
+  diff_llm_only: "Skip to L3 for every diff (no cascade)"
+  no_lineage_check: "Skip fidelity check on summaries"
+  no_compaction: "Raw items only, budget-truncated"
+  oracle_extraction: "Gold items replace LLM extractor"

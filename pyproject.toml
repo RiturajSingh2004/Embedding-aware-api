@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "semstate"
+version = "0.1.0"
+description = "Event-Sourced Semantic State for NLP-Driven Backends"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+dependencies = [
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "scipy",
+    "pydantic>=2",
+    "pyyaml",
+    "typer",
+    "tqdm",
+    "sentence-transformers",
+    "transformers",
+    "torch",
+    "tiktoken",
+    "anthropic",
+    "matplotlib",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "hypothesis", "ruff", "mypy"]
+
+[project.scripts]
+semstate-bench = "semstate.bench.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --tb=short"
