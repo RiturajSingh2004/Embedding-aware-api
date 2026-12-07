@@ -26,6 +26,8 @@ make report
 
 ## Architecture
 
+![System Architecture](system_architecture_diagram.png)
+
 ```
 user turn ──► SDK facade: append_turn / view / replay
                 │
